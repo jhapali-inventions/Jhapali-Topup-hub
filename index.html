@@ -109,6 +109,30 @@
     .footer-links a:hover { color:white; }
     .copyright { border-top:1px solid var(--line); margin-top:27px; padding-top:17px; font-size:11px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
     .notice { margin-top:14px; color:#837b95; font-size:10px; }
+
+    /* Account and Supabase authentication */
+    .account-section { padding: 55px 0 70px; }
+    .account-panel { max-width: 560px; margin: auto; padding: 26px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(155deg,#1b1730,#100e1b); box-shadow: 0 20px 55px #0005; }
+    .account-panel h2 { margin: 8px 0; }
+    .account-intro { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+    .auth-tabs { display: flex; gap: 8px; margin: 18px 0; padding: 5px; border-radius: 12px; background: #ffffff08; }
+    .auth-tab { flex: 1; border: 1px solid transparent; border-radius: 9px; padding: 10px; color: #c7c1d4; background: transparent; font-weight: 800; cursor: pointer; }
+    .auth-tab.active { color: white; border-color: #8b5cf655; background: #8b5cf622; }
+    .auth-form { display: grid; gap: 13px; }
+    .auth-form label { display: grid; gap: 6px; color: #d8d2e6; font-size: 12px; font-weight: 750; }
+    .auth-form input { width: 100%; border: 1px solid var(--line); border-radius: 11px; padding: 13px 14px; color: white; background: #090812; outline: none; }
+    .auth-form input:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px #8b5cf622; }
+    .auth-message { min-height: 22px; margin: 12px 0 0; color: #c7b8ff; font-size: 12px; overflow-wrap: anywhere; }
+    .auth-message.error { color: #ff9b9b; }
+    .auth-message.success { color: #63e6ad; }
+    .account-user { padding: 18px; border: 1px solid #35df9a44; border-radius: 14px; background: #35df9a0b; }
+    .account-user p { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .account-user .btn { margin-top: 8px; }
+    .connection-note { margin-top: 15px; padding: 11px 13px; border-radius: 11px; background: #ffffff08; color: #aaa4bd; font-size: 11px; }
+    .connection-note.ok { color: #63e6ad; }
+    .connection-note.error { color: #ff9b9b; }
+    [hidden] { display: none !important; }
+
     @media (max-width:900px) {
       .nav-links { gap:16px; } .hero-grid { gap:20px; } .games-grid { grid-template-columns:repeat(2,1fr); }
       .hero-art { min-height:330px; } .game-cover { height:145px; }
@@ -145,7 +169,7 @@
       <nav class="nav-links" id="navLinks">
         <a href="#home">Home</a><a href="#games">Games</a><a href="#how-it-works">How it works</a><a href="#support">Support</a>
       </nav>
-      <div class="nav-actions"><a class="btn btn-outline" href="#account">Sign in</a><a class="btn btn-primary" href="#games">Explore games <span>↗</span></a><button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false">☰</button></div>
+      <div class="nav-actions"><a class="btn btn-outline" href="#account">My account</a><a class="btn btn-primary" href="#games">Explore games <span>↗</span></a><button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false">☰</button></div>
     </div>
   </header>
 
@@ -216,7 +240,48 @@
         </div>
       </div>
     </section>
-    <section id="account" hidden></section>
+    <section class="account-section" id="account" hidden>
+      <div class="container">
+        <div class="account-panel">
+          <div class="kicker">YOUR ACCOUNT</div>
+          <h2>Sign in to Jhapali Topup Hub</h2>
+          <p class="account-intro">Create an account or sign in to prepare for secure top-up ordering and order tracking.</p>
+
+          <div id="authForms">
+            <div class="auth-tabs" role="tablist" aria-label="Account options">
+              <button class="auth-tab active" id="loginTab" type="button" role="tab" aria-selected="true">Sign in</button>
+              <button class="auth-tab" id="signupTab" type="button" role="tab" aria-selected="false">Create account</button>
+            </div>
+
+            <form class="auth-form" id="authForm">
+              <label id="nameField" hidden>
+                Your name
+                <input id="fullName" type="text" autocomplete="name" maxlength="80" placeholder="Enter your name">
+              </label>
+              <label>
+                Email address
+                <input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+              </label>
+              <label>
+                Password
+                <input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
+              </label>
+              <button class="btn btn-primary" id="authSubmit" type="submit">Sign in</button>
+            </form>
+            <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="account-user" id="signedInPanel" hidden>
+            <strong>You're signed in</strong>
+            <p id="signedInEmail"></p>
+            <p id="adminNotice" hidden>Admin account detected. The protected admin dashboard will be added in a later stage.</p>
+            <button class="btn btn-outline" id="signOutBtn" type="button">Sign out</button>
+          </div>
+
+          <div class="connection-note" id="connectionStatus">Supabase connection has not been checked yet.</div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -229,7 +294,17 @@
     </div>
   </footer>
 
+  <!-- Supabase v2 browser client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    /*
+      STAGE 3 SETUP:
+      Replace the two values below with your Supabase Project URL
+      and Supabase Publishable key. Never paste a secret/service_role key here.
+    */
+    const SUPABASE_URL = "https://rmclohutrnzxnwuoclus.supabase.co/rest/";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LJ6f1D1CwjesQDeA7TJsTA_hv_NCOPZ";
+
     // Mobile navigation
     const menuBtn = document.getElementById("menuBtn");
     const navLinks = document.getElementById("navLinks");
@@ -261,12 +336,221 @@
       emptyState.style.display = visibleCount ? "none" : "block";
     });
 
-    // Package pages and secure checkout will be connected in the next build stage.
-    gameCards.forEach(card => {
-      card.addEventListener("click", () => {
-        const gameName = card.querySelector("h3").textContent;
-        alert(gameName + " packages will be connected in the next development step. Customer sign-in and checkout are not active yet.");
+    // Account section visibility
+    const accountSection = document.getElementById("account");
+    function syncAccountSection() {
+      const showAccount = window.location.hash === "#account";
+      accountSection.hidden = !showAccount;
+      if (showAccount) {
+        setTimeout(() => accountSection.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+      }
+    }
+    window.addEventListener("hashchange", syncAccountSection);
+    syncAccountSection();
+
+    // Supabase client setup
+    const configReady =
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_URL.endsWith(".supabase.co") &&
+      SUPABASE_PUBLISHABLE_KEY.length > 20 &&
+      !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR_");
+
+    const connectionStatus = document.getElementById("connectionStatus");
+    const authMessage = document.getElementById("authMessage");
+    const authForm = document.getElementById("authForm");
+    const authSubmit = document.getElementById("authSubmit");
+    const authForms = document.getElementById("authForms");
+    const signedInPanel = document.getElementById("signedInPanel");
+    const signedInEmail = document.getElementById("signedInEmail");
+    const adminNotice = document.getElementById("adminNotice");
+    const loginTab = document.getElementById("loginTab");
+    const signupTab = document.getElementById("signupTab");
+    const nameField = document.getElementById("nameField");
+    const fullNameInput = document.getElementById("fullName");
+    const emailInput = document.getElementById("authEmail");
+    const passwordInput = document.getElementById("authPassword");
+    const signOutBtn = document.getElementById("signOutBtn");
+
+    let supabaseClient = null;
+    let authMode = "login";
+    let authBusy = false;
+
+    function setAuthMessage(message, type = "") {
+      authMessage.textContent = message;
+      authMessage.className = "auth-message" + (type ? " " + type : "");
+    }
+
+    function setConnectionMessage(message, type = "") {
+      connectionStatus.textContent = message;
+      connectionStatus.className = "connection-note" + (type ? " " + type : "");
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === "signup";
+      loginTab.classList.toggle("active", !isSignup);
+      signupTab.classList.toggle("active", isSignup);
+      loginTab.setAttribute("aria-selected", String(!isSignup));
+      signupTab.setAttribute("aria-selected", String(isSignup));
+      nameField.hidden = !isSignup;
+      fullNameInput.required = isSignup;
+      passwordInput.autocomplete = isSignup ? "new-password" : "current-password";
+      authSubmit.textContent = isSignup ? "Create account" : "Sign in";
+      setAuthMessage("");
+    }
+
+    loginTab.addEventListener("click", () => setAuthMode("login"));
+    signupTab.addEventListener("click", () => setAuthMode("signup"));
+
+    async function refreshAccount(session) {
+      const user = session?.user;
+      if (!user) {
+        authForms.hidden = false;
+        signedInPanel.hidden = true;
+        adminNotice.hidden = true;
+        return;
+      }
+
+      authForms.hidden = true;
+      signedInPanel.hidden = false;
+      signedInEmail.textContent = user.email || "Signed-in customer";
+      adminNotice.hidden = true;
+
+      // Admin visibility is based on the database membership row.
+      // RLS must allow a user to read only their own admin_users row.
+      try {
+        const { data, error } = await supabaseClient
+          .from("admin_users")
+          .select("user_id")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (!error && data && data.user_id === user.id) {
+          adminNotice.hidden = false;
+        }
+      } catch (error) {
+        console.warn("Admin membership check unavailable:", error);
+      }
+    }
+
+    async function initializeSupabase() {
+      if (!configReady) {
+        setConnectionMessage("Add your Supabase Project URL and Publishable key in the configuration section of this file, then commit the changes.", "error");
+        authSubmit.disabled = true;
+        return;
+      }
+
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        setConnectionMessage("Supabase library did not load. Check your internet connection and reload the page.", "error");
+        authSubmit.disabled = true;
+        return;
+      }
+
+      supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY,
+        {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        }
+      );
+
+      // A small read-only request verifies URL, key, table access and network.
+      const { error: testError } = await supabaseClient
+        .from("games")
+        .select("id")
+        .limit(1);
+
+      if (testError) {
+        console.error("Supabase connection test:", testError);
+        setConnectionMessage("Connection test failed: " + testError.message, "error");
+      } else {
+        setConnectionMessage("Connected to Supabase successfully. Customer authentication is ready to test.", "ok");
+      }
+
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      await refreshAccount(sessionData.session);
+
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        // Defer UI/database work until after the auth callback completes.
+        Promise.resolve().then(() => refreshAccount(session));
       });
+    }
+
+    authForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!supabaseClient || authBusy) return;
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const fullName = fullNameInput.value.trim();
+
+      if (password.length < 8) {
+        setAuthMessage("Use a password with at least 8 characters.", "error");
+        return;
+      }
+      if (authMode === "signup" && !fullName) {
+        setAuthMessage("Please enter your name.", "error");
+        return;
+      }
+
+      authBusy = true;
+      authSubmit.disabled = true;
+      authSubmit.textContent = authMode === "signup" ? "Creating account..." : "Signing in...";
+      setAuthMessage("");
+
+      try {
+        let result;
+        if (authMode === "signup") {
+          result = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { full_name: fullName },
+              emailRedirectTo: window.location.origin + window.location.pathname
+            }
+          });
+        } else {
+          result = await supabaseClient.auth.signInWithPassword({ email, password });
+        }
+
+        if (result.error) throw result.error;
+
+        if (authMode === "signup" && !result.data.session) {
+          setAuthMessage("Account created. Check your email for the confirmation link before signing in.", "success");
+          authForm.reset();
+        } else {
+          setAuthMessage(authMode === "signup" ? "Account created and signed in." : "Signed in successfully.", "success");
+          await refreshAccount(result.data.session);
+        }
+      } catch (error) {
+        setAuthMessage(error.message || "Authentication failed. Please try again.", "error");
+      } finally {
+        authBusy = false;
+        authSubmit.disabled = false;
+        authSubmit.textContent = authMode === "signup" ? "Create account" : "Sign in";
+      }
+    });
+
+    signOutBtn.addEventListener("click", async () => {
+      if (!supabaseClient) return;
+      signOutBtn.disabled = true;
+      const { error } = await supabaseClient.auth.signOut();
+      signOutBtn.disabled = false;
+      if (error) {
+        setAuthMessage(error.message, "error");
+      } else {
+        setAuthMessage("You have signed out.", "success");
+        setAuthMode("login");
+      }
+    });
+
+    initializeSupabase().catch(error => {
+      console.error(error);
+      setConnectionMessage("Could not initialize Supabase: " + (error.message || "Unknown error"), "error");
     });
 
     document.getElementById("year").textContent = new Date().getFullYear();
