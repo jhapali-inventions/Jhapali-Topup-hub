@@ -133,6 +133,29 @@
     .connection-note.error { color: #ff9b9b; }
     [hidden] { display: none !important; }
 
+    /* Dynamic game catalogue and package list */
+    .catalogue-message { grid-column: 1 / -1; color: var(--muted); padding: 18px 0; font-size: 13px; }
+    .game-card:focus-visible, .btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .package-section { margin-top: 38px; padding: 25px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(155deg,#171329,#0f0d19); }
+    .package-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:20px; }
+    .package-heading h2 { margin-top:7px; }
+    .package-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+    .package-card { padding:17px; border:1px solid var(--line); border-radius:15px; background:#ffffff07; }
+    .package-card h3 { margin:0; font-size:15px; }
+    .package-amount { margin:5px 0 13px; color:#b9a8e9; font-size:12px; }
+    .package-price { font-size:21px; font-weight:900; letter-spacing:-.4px; }
+    .package-price small { color:var(--muted); font-size:11px; font-weight:650; }
+    .package-description { color:var(--muted); font-size:11px; margin-top:7px; }
+    @media (max-width:900px) { .package-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:680px) {
+      .package-section { padding:18px; }
+      .package-heading { align-items:flex-start; flex-direction:column; }
+      .package-grid { grid-template-columns:1fr 1fr; gap:9px; }
+      .package-card { padding:13px; }
+      .package-price { font-size:18px; }
+    }
+    @media (max-width:380px) { .package-grid { grid-template-columns:1fr; } }
+
     @media (max-width:900px) {
       .nav-links { gap:16px; } .hero-grid { gap:20px; } .games-grid { grid-template-columns:repeat(2,1fr); }
       .hero-art { min-height:330px; } .game-cover { height:145px; }
@@ -159,7 +182,7 @@
   </style>
 </head>
 <body>
-  <div class="topbar"><div class="container topbar-inner"><span class="live-dot"></span> Jhapali Topup Hub is getting ready — secure ordering is coming soon.</div></div>
+  <div class="topbar"><div class="container topbar-inner"><span class="live-dot"></span> Free Fire packages are now available — more games coming soon.</div></div>
   <header>
     <div class="container nav">
       <a class="brand" href="#home" aria-label="Jhapali Topup Hub home">
@@ -202,21 +225,22 @@
           <div><div class="kicker">CHOOSE YOUR GAME</div><h2>Top up your favourite</h2><p class="section-sub">Select a game to explore its available top-up packages.</p></div>
           <label class="search-wrap"><span>⌕</span><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"></label>
         </div>
-        <div class="games-grid" id="gamesGrid">
-          <button class="game-card" data-game="pubg mobile" type="button" aria-label="Select PUBG Mobile">
-            <div class="game-cover cover-pubg"><span class="game-symbol">🪖</span></div><div class="game-info"><h3>PUBG Mobile</h3><p>UC Packages</p><div class="game-bottom"><span>Explore game</span><span class="arrow">↗</span></div></div>
-          </button>
-          <button class="game-card" data-game="free fire" type="button" aria-label="Select Free Fire">
-            <div class="game-cover cover-freefire"><span class="game-symbol">🔥</span></div><div class="game-info"><h3>Free Fire</h3><p>Diamonds & memberships</p><div class="game-bottom"><span>Explore game</span><span class="arrow">↗</span></div></div>
-          </button>
-          <button class="game-card" data-game="call of duty cod mobile" type="button" aria-label="Select COD Mobile">
-            <div class="game-cover cover-cod"><span class="game-symbol">🎯</span></div><div class="game-info"><h3>Call of Duty: Mobile</h3><p>CP Packages</p><div class="game-bottom"><span>Explore game</span><span class="arrow">↗</span></div></div>
-          </button>
-          <button class="game-card" data-game="mobile legends mlbb" type="button" aria-label="Select Mobile Legends">
-            <div class="game-cover cover-ml"><span class="game-symbol">⚔️</span></div><div class="game-info"><h3>Mobile Legends</h3><p>Diamonds</p><div class="game-bottom"><span>Explore game</span><span class="arrow">↗</span></div></div>
-          </button>
+        <div class="games-grid" id="gamesGrid" aria-live="polite">
+          <p class="catalogue-message">Loading games from the store...</p>
         </div>
         <div class="empty-state" id="emptyState">No matching games found. Try another search.</div>
+        <section class="package-section" id="packageSection" hidden aria-live="polite">
+          <div class="package-heading">
+            <div>
+              <div class="kicker">AVAILABLE TOP-UPS</div>
+              <h2 id="selectedGameTitle">Game packages</h2>
+              <p class="section-sub" id="selectedGameDescription"></p>
+            </div>
+            <button class="btn btn-outline" id="closePackages" type="button">← All games</button>
+          </div>
+          <div class="package-grid" id="packagesGrid"></div>
+          <p class="catalogue-message" id="packageMessage" role="status"></p>
+        </section>
         <p class="notice">Game names and related marks belong to their respective owners. This is an independent top-up store.</p>
       </div>
     </section>
@@ -321,19 +345,126 @@
       });
     });
 
-    // Live game search
+    // Dynamic game catalogue and packages (Stage 4)
     const searchInput = document.getElementById("gameSearch");
-    const gameCards = [...document.querySelectorAll(".game-card")];
+    const gamesGrid = document.getElementById("gamesGrid");
     const emptyState = document.getElementById("emptyState");
-    searchInput.addEventListener("input", () => {
+    const packageSection = document.getElementById("packageSection");
+    const packagesGrid = document.getElementById("packagesGrid");
+    const selectedGameTitle = document.getElementById("selectedGameTitle");
+    const selectedGameDescription = document.getElementById("selectedGameDescription");
+    const packageMessage = document.getElementById("packageMessage");
+    const closePackagesBtn = document.getElementById("closePackages");
+
+    let gameCatalogue = [];
+    const gameVisuals = {
+      "pubg-mobile": { className: "cover-pubg", icon: "🪖", subtitle: "UC Packages" },
+      "free-fire": { className: "cover-freefire", icon: "🔥", subtitle: "Diamond Packages" },
+      "call-of-duty-mobile": { className: "cover-cod", icon: "🎯", subtitle: "CP Packages" },
+      "mobile-legends": { className: "cover-ml", icon: "⚔️", subtitle: "Diamond Packages" }
+    };
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function renderGames() {
       const query = searchInput.value.trim().toLowerCase();
-      let visibleCount = 0;
-      gameCards.forEach(card => {
-        const matches = card.dataset.game.includes(query);
-        card.hidden = !matches;
-        if (matches) visibleCount++;
+      const filtered = gameCatalogue.filter(game =>
+        `${game.name || ""} ${game.slug || ""} ${game.description || ""}`.toLowerCase().includes(query)
+      );
+
+      gamesGrid.innerHTML = "";
+      emptyState.style.display = filtered.length ? "none" : "block";
+
+      filtered.forEach(game => {
+        const visual = gameVisuals[game.slug] || { className: "cover-ml", icon: "🎮", subtitle: "Game packages" };
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "game-card";
+        card.setAttribute("aria-label", `Explore ${game.name}`);
+        card.innerHTML = `
+          <div class="game-cover ${visual.className}"><span class="game-symbol">${visual.icon}</span></div>
+          <div class="game-info">
+            <h3>${escapeHTML(game.name)}</h3>
+            <p>${escapeHTML(game.description || visual.subtitle)}</p>
+            <div class="game-bottom"><span>Explore game</span><span class="arrow">↗</span></div>
+          </div>`;
+        card.addEventListener("click", () => loadPackagesForGame(game));
+        gamesGrid.appendChild(card);
       });
-      emptyState.style.display = visibleCount ? "none" : "block";
+    }
+
+    async function loadGames() {
+      if (!supabaseClient) return;
+      gamesGrid.innerHTML = '<p class="catalogue-message">Loading games...</p>';
+
+      const { data, error } = await supabaseClient
+        .from("games")
+        .select("id,slug,name,description,is_active,sort_order")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+
+      if (error) {
+        console.error("Game catalogue error:", error);
+        gamesGrid.innerHTML = '<p class="catalogue-message">Could not load games. Please refresh the page or try again later.</p>';
+        return;
+      }
+
+      gameCatalogue = data || [];
+      renderGames();
+    }
+
+    async function loadPackagesForGame(game) {
+      packageSection.hidden = false;
+      packageSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      selectedGameTitle.textContent = game.name;
+      selectedGameDescription.textContent = game.description || "Choose an available package.";
+      packagesGrid.innerHTML = '<p class="catalogue-message">Loading packages...</p>';
+      packageMessage.textContent = "";
+
+      const { data, error } = await supabaseClient
+        .from("packages")
+        .select("id,name,description,amount_label,price_npr,is_active,sort_order")
+        .eq("game_id", game.id)
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+
+      if (error) {
+        console.error("Package loading error:", error);
+        packagesGrid.innerHTML = "";
+        packageMessage.textContent = "Packages could not be loaded. Please try again.";
+        return;
+      }
+
+      const packages = data || [];
+      packagesGrid.innerHTML = "";
+
+      if (!packages.length) {
+        packageMessage.textContent = "Packages for this game are coming soon. Please check back later.";
+        return;
+      }
+
+      packages.forEach(pkg => {
+        const card = document.createElement("article");
+        card.className = "package-card";
+        const amount = pkg.amount_label || pkg.name;
+        const price = Number(pkg.price_npr);
+        card.innerHTML = `
+          <h3>${escapeHTML(pkg.name)}</h3>
+          <p class="package-amount">${escapeHTML(amount)}</p>
+          <div class="package-price">रू ${Number.isFinite(price) ? price.toLocaleString("en-NP", { maximumFractionDigits: 2 }) : "—"} <small>NPR</small></div>
+          ${pkg.description ? `<p class="package-description">${escapeHTML(pkg.description)}</p>` : ""}`;
+        packagesGrid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", renderGames);
+    closePackagesBtn.addEventListener("click", () => {
+      packageSection.hidden = true;
+      document.getElementById("games").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     // Account section visibility
@@ -469,6 +600,7 @@
         setConnectionMessage("Connection test failed: " + testError.message, "error");
       } else {
         setConnectionMessage("Connected to Supabase successfully. Customer authentication is ready to test.", "ok");
+        await loadGames();
       }
 
       const { data: sessionData } = await supabaseClient.auth.getSession();
