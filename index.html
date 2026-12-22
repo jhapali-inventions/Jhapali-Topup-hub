@@ -280,6 +280,46 @@ html{scroll-padding-top:82px}
   z-index:0;
   display:block;
 }
+
+/* Mobile app navigation, profile and policy pages */
+.mobile-bottom-nav{display:none}
+.profile-panel{margin-top:20px;padding:18px;border:1px solid #f0e6dd;border-radius:15px;background:#fffaf5}
+.profile-panel h3{margin:0 0 15px;color:#1f2937}
+.profile-details{display:grid;gap:10px}
+.profile-detail{padding:12px;border:1px solid #f0e6dd;border-radius:10px;background:#fff;display:grid;gap:3px}
+.profile-detail span{font-size:11px;color:#6b7280}
+.profile-detail strong{font-size:13px;color:#1f2937;overflow-wrap:anywhere}
+.profile-edit-form{display:grid;gap:9px;margin-top:17px}
+.profile-edit-form label{font-size:12px;font-weight:800;color:#374151}
+.profile-edit-form input{width:100%;padding:12px;border:1px solid #e5d5c5;border-radius:10px;background:#fff;color:#1f2937}
+.profile-edit-form .btn{justify-self:start}
+.profile-message{min-height:20px;color:#4b5563;font-size:12px}
+.profile-message.error{color:#b91c1c}.profile-message.success{color:#047857}
+.profile-note{font-size:11px;color:#6b7280}
+.policy-section{padding:42px 0 20px;background:#fff8f3}
+.policy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.policy-grid article{padding:18px;border:1px solid #f0e6dd;border-radius:14px;background:#fff;scroll-margin-top:90px}
+.policy-grid h3{margin:0 0 8px;color:#1f2937;font-size:15px}
+.policy-grid p{margin:0;color:#4b5563;font-size:12px;line-height:1.7}
+.footer-brand-copy{max-width:320px;text-align:left}
+.footer-brand-copy strong{color:#1f2937;font-size:14px;letter-spacing:.5px}
+footer .footer-main{align-items:flex-start;justify-content:space-between;text-align:left}
+footer .footer-links{max-width:650px;justify-content:flex-end;gap:12px 20px}
+@media(max-width:680px){
+  body{padding-bottom:76px}
+  .mobile-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:100;display:grid;grid-template-columns:repeat(3,1fr);height:68px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid #eadfd5;box-shadow:0 -5px 20px rgba(31,41,55,.10)}
+  .mobile-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#6b7280;font-weight:750}
+  .mobile-bottom-nav a span{font-size:21px;line-height:1.1}
+  .mobile-bottom-nav a small{font-size:10px}
+  .mobile-bottom-nav a.active{color:#ff6600}
+  .policy-grid{grid-template-columns:1fr}
+  footer .footer-main{display:grid;gap:18px}
+  footer .footer-links{justify-content:flex-start;gap:12px 16px}
+  .footer-brand-copy{max-width:none}
+  .account-section{padding:30px 0 35px}
+  .account-panel{padding:18px}
+}
+
 </style>
 </head>
 <body>
@@ -290,15 +330,6 @@ html{scroll-padding-top:82px}
 <div class="nav-actions"><a class="btn btn-outline" href="#account">My account</a><a class="btn btn-primary" href="#games">Explore games <span>↗</span></a><button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false">☰</button></div>
 </div></header>
 <main>
-<section class="welcome-strip" aria-label="Why choose us">
-  <div class="container">
-    <div class="welcome-cards">
-      <div class="welcome-card"><span>⚡</span><div><strong>Fast Top-ups</strong><small>Orders processed quickly after payment</small></div></div>
-      <div class="welcome-card"><span>🔒</span><div><strong>Secure Checkout</strong><small>Trusted local payment methods</small></div></div>
-      <div class="welcome-card"><span>💬</span><div><strong>Order Tracking</strong><small>Follow every step from your account</small></div></div>
-    </div>
-  </div>
-</section>
 <section class="section" id="games"><div class="container">
 <div class="section-head"><div><div class="kicker">CHOOSE YOUR GAME</div><h2>Top up your favourite</h2><p class="section-sub">Select a game to explore its available top-up packages.</p></div><label class="search-wrap"><span>⌕</span><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"></label></div>
 <div class="games-grid" id="gamesGrid" aria-live="polite"><p class="catalogue-message">Loading games from the store...</p></div><div class="empty-state" id="emptyState">No matching games found. Try another search.</div>
@@ -340,6 +371,22 @@ html{scroll-padding-top:82px}
 <div id="authForms"><div class="auth-tabs" role="tablist" aria-label="Account options"><button class="auth-tab active" id="loginTab" type="button" role="tab" aria-selected="true">Sign in</button><button class="auth-tab" id="signupTab" type="button" role="tab" aria-selected="false">Create account</button></div>
 <form class="auth-form" id="authForm"><label id="nameField" hidden>Your name<input id="fullName" type="text" autocomplete="name" maxlength="80" placeholder="Enter your name"></label><label>Email address<input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></label><button class="btn btn-primary" id="authSubmit" type="submit">Sign in</button></form><p class="auth-message" id="authMessage" role="status" aria-live="polite"></p></div>
 <div class="account-user" id="signedInPanel" hidden><strong>You're signed in</strong><p id="signedInEmail"></p><div id="adminNotice" hidden class="admin-notice"><strong>Administrator access detected</strong><p>Manage orders, customers, games, packages and payment methods below.</p></div><button class="btn btn-outline" id="signOutBtn" type="button">Sign out</button>
+
+<div class="profile-panel" id="profilePanel" hidden>
+  <h3>My Profile</h3>
+  <div class="profile-details">
+    <div class="profile-detail"><span>Email address</span><strong id="profileEmail">—</strong></div>
+    <div class="profile-detail"><span>Full name</span><strong id="profileCurrentName">—</strong></div>
+    <div class="profile-detail"><span>Joined</span><strong id="profileJoined">—</strong></div>
+  </div>
+  <form class="profile-edit-form" id="profileEditForm">
+    <label for="profileFullName">Update full name</label>
+    <input id="profileFullName" type="text" maxlength="80" autocomplete="name" placeholder="Enter your full name" required>
+    <button class="btn btn-primary" id="saveProfileNameBtn" type="submit">Save full name</button>
+  </form>
+  <p class="profile-message" id="profileMessage" role="status" aria-live="polite"></p>
+  <p class="profile-note" id="profileNameLimitNote">For account consistency, the full name can be changed once every 7 days.</p>
+</div>
 <div class="order-history" id="orderHistory"><h3>My Orders</h3><p class="order-history-note">Search using your Order ID, filter by status, or open an order to view its progress.</p>
 <div class="order-history-tools"><form class="order-search" id="orderSearchForm"><input id="orderSearchInput" type="search" placeholder="Enter Order ID (e.g. JTH-...)" aria-label="Search by Order ID"><button class="btn btn-primary btn-small" type="submit">Search</button></form><select class="order-filter" id="orderStatusFilter" aria-label="Filter orders by status"><option value="">All statuses</option><option>Awaiting Payment</option><option>Proof Submitted</option><option>Payment Verified</option><option>Payment Rejected</option><option>Processing</option><option>Completed</option><option>On Hold</option><option>Cancelled</option><option>Refunded</option></select></div>
 <div class="order-history-actions"><button class="btn btn-outline btn-small" id="refreshOrdersBtn" type="button">↻ Refresh</button><button class="btn btn-outline btn-small" id="clearOrderSearchBtn" type="button">Clear search / filter</button></div>
@@ -392,19 +439,33 @@ html{scroll-padding-top:82px}
 </div><div class="connection-note" id="connectionStatus">Supabase connection has not been checked yet.</div>
 </div></div></section>
 </main>
-<footer><div class="container">
-<div class="footer-main">
-  <div class="footer-links">
-    <a href="#home">Home</a>
-    <a href="#games">Games</a>
-    <a href="#how-it-works">How it works</a>
-    <a href="#support">Support</a>
+
+<section class="policy-section" id="policies">
+  <div class="container">
+    <div class="policy-grid">
+      <article id="about-us"><h3>About Us</h3><p>Jhapali Topup Hub is an independent online game top-up store. We aim to provide a simple way to browse available game packages, submit payments and track orders.</p></article>
+      <article id="terms"><h3>Terms &amp; Conditions</h3><p>Customers must enter accurate player details and review their selected game and package before placing an order. Orders are processed after payment verification. Game names and trademarks belong to their respective owners. Jhapali Topup Hub is independent and is not affiliated with game publishers unless expressly stated.</p></article>
+      <article id="privacy"><h3>Privacy Policy</h3><p>Account and order information is used to operate the store, verify payments and provide customer support. Payment proof images are used for order verification. Do not upload unrelated or sensitive documents. Account access and order visibility are protected by the store's authentication and database access controls.</p></article>
+      <article id="refund-policy"><h3>Refund &amp; Return Policy</h3><p>Because digital game top-ups are delivered electronically, please verify your Player ID, region and package before payment. If an order cannot be fulfilled or a payment issue occurs, contact support with your Order ID. Refund eligibility and timing are reviewed according to the order status and payment provider rules. Digital items already delivered may not be returnable.</p></article>
+    </div>
   </div>
-</div>
-<div class="copyright">
-  <span>© <span id="year"></span> Jhapali Topup Hub. All rights reserved.</span>
-</div>
+</section>
+<footer><div class="container">
+  <div class="footer-main">
+    <div class="footer-brand-copy"><strong>JHAPALI TOPUP HUB</strong><p class="footer-copy">Affordable and responsive game top-ups. Browse packages, place orders and track progress from your account.</p></div>
+    <div class="footer-links">
+      <a href="#home">Home</a><a href="#games">Games</a><a href="#how-it-works">How it works</a><a href="#support">Contact &amp; Support</a>
+      <a href="#about-us">About Us</a><a href="#terms">Terms &amp; Conditions</a><a href="#privacy">Privacy Policy</a><a href="#refund-policy">Refund &amp; Return</a>
+    </div>
+  </div>
+  <div class="copyright"><span>© <span id="year"></span> Jhapali Topup Hub. All rights reserved.</span></div>
 </div></footer>
+<nav class="mobile-bottom-nav" aria-label="Main navigation">
+  <a href="#home" data-app-tab="home" class="active"><span aria-hidden="true">⌂</span><small>Home</small></a>
+  <a href="#orders" data-app-tab="orders"><span aria-hidden="true">▤</span><small>My Orders</small></a>
+  <a href="#profile" data-app-tab="profile"><span aria-hidden="true">♙</span><small>Profile</small></a>
+</nav>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /*
@@ -495,7 +556,37 @@ async function showOrderDetails(order){orderDetailPanel.hidden=false;orderDetail
 orderSearchForm.addEventListener("submit",event=>{event.preventDefault();orderHistorySearch=orderSearchInput.value.trim();loadOrderHistory(true)});orderStatusFilter.addEventListener("change",()=>{orderHistoryStatus=orderStatusFilter.value;loadOrderHistory(true)});refreshOrdersBtn.addEventListener("click",()=>loadOrderHistory(true));clearOrderSearchBtn.addEventListener("click",()=>{orderSearchInput.value="";orderStatusFilter.value="";orderHistorySearch="";orderHistoryStatus="";loadOrderHistory(true)});loadMoreOrdersBtn.addEventListener("click",()=>{if(orderHistoryHasMore)loadOrderHistory(false)});
 
 // Account section visibility
-const accountSection=document.getElementById("account");function syncAccountSection(){const show=window.location.hash==="#account";accountSection.hidden=!show;if(show)setTimeout(()=>accountSection.scrollIntoView({behavior:"smooth",block:"start"}),0)}window.addEventListener("hashchange",syncAccountSection);syncAccountSection();
+
+const accountSection=document.getElementById("account");
+let activeAppTab="home";
+function setAppTab(tab,scroll=true){
+  if(tab==="account")tab="orders";
+  activeAppTab=tab;
+  const showAccount=tab==="orders"||tab==="profile";
+  accountSection.hidden=!showAccount;
+  document.querySelectorAll("[data-app-tab]").forEach(link=>link.classList.toggle("active",link.dataset.appTab===tab));
+  const profilePanel=document.getElementById("profilePanel");
+  const orderHistory=document.getElementById("orderHistory");
+  if(profilePanel)profilePanel.hidden=tab!=="profile";
+  if(orderHistory)orderHistory.hidden=tab!=="orders";
+  if(showAccount&&scroll)setTimeout(()=>accountSection.scrollIntoView({behavior:"smooth",block:"start"}),0);
+  else if(tab==="home"&&scroll)window.scrollTo({top:0,behavior:"smooth"});
+  if(tab==="profile"&&currentProfileUser)loadCustomerProfile(currentProfileUser);
+}
+function syncAccountSection(){
+  const hash=window.location.hash;
+  const tab=hash==="#orders"||hash==="#account"?"orders":hash==="#profile"?"profile":"home";
+  setAppTab(tab,false);
+}
+window.addEventListener("hashchange",syncAccountSection);
+document.querySelectorAll("[data-app-tab]").forEach(link=>link.addEventListener("click",event=>{
+  event.preventDefault();
+  const tab=link.dataset.appTab;
+  const target=tab==="orders"?"#orders":tab==="profile"?"#profile":"#home";
+  if(window.location.hash===target)setAppTab(tab,true);else window.location.hash=target;
+}));
+syncAccountSection();
+
 
 // Supabase authentication and initialization
 const SUPABASE_CONFIG_READY=SUPABASE_URL.startsWith("https://")&&SUPABASE_URL.endsWith(".supabase.co")&&SUPABASE_PUBLISHABLE_KEY.length>20&&!SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR_");
@@ -505,7 +596,82 @@ function setAuthMessage(message,type=""){authMessage.textContent=message;authMes
 function setConnectionMessage(message,type=""){connectionStatus.textContent=message;connectionStatus.className="connection-note"+(type?" "+type:"")}
 function setAuthMode(mode){authMode=mode;const signup=mode==="signup";loginTab.classList.toggle("active",!signup);signupTab.classList.toggle("active",signup);loginTab.setAttribute("aria-selected",String(!signup));signupTab.setAttribute("aria-selected",String(signup));nameField.hidden=!signup;fullNameInput.required=signup;passwordInput.autocomplete=signup?"new-password":"current-password";authSubmit.textContent=signup?"Create account":"Sign in";setAuthMessage("")}
 loginTab.addEventListener("click",()=>setAuthMode("login"));signupTab.addEventListener("click",()=>setAuthMode("signup"));
-async function refreshAccount(session){const user=session?.user;if(!user){authForms.hidden=false;signedInPanel.hidden=true;adminNotice.hidden=true;adminDashboard.hidden=true;clearVerifiedPlayer();orderCheckout.hidden=true;orderConfirmation.hidden=true;return}authForms.hidden=true;signedInPanel.hidden=false;signedInEmail.textContent=user.email||"Signed-in customer";adminNotice.hidden=true;adminDashboard.hidden=true;loadOrderHistory();try{const{data,error}=await supabaseClient.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();if(error)throw error;if(data&&data.user_id===user.id){adminNotice.hidden=false;adminDashboard.hidden=false;adminShowTab("overview")}}catch(error){console.warn("Admin membership check unavailable:",error)}}
+
+let currentProfileUser=null,profileRecord=null;
+function setProfileMessage(message,type=""){const el=document.getElementById("profileMessage");el.textContent=message;el.className="profile-message"+(type?" "+type:"")}
+function profileDate(value){if(!value)return "Not available";const d=new Date(value);return Number.isNaN(d.getTime())?"Not available":d.toLocaleString()}
+async function loadCustomerProfile(user){
+  if(!user||!supabaseClient)return;
+  currentProfileUser=user;
+  const email=user.email||"Not available";
+  document.getElementById("profileEmail").textContent=email;
+  document.getElementById("profileCurrentName").textContent="Loading...";
+  document.getElementById("profileJoined").textContent=profileDate(user.created_at);
+  document.getElementById("profileFullName").value=user.user_metadata?.full_name||"";
+  try{
+    const{data,error}=await supabaseClient.from("profiles").select("full_name,created_at").eq("id",user.id).maybeSingle();
+    if(error)throw error;
+    profileRecord=data||null;
+    const name=data?.full_name||user.user_metadata?.full_name||"";
+    document.getElementById("profileCurrentName").textContent=name||"Not provided";
+    document.getElementById("profileFullName").value=name;
+    if(data?.created_at)document.getElementById("profileJoined").textContent=profileDate(data.created_at);
+  }catch(error){
+    console.warn("Profile read:",error);
+    document.getElementById("profileCurrentName").textContent=user.user_metadata?.full_name||"Not available";
+    setProfileMessage("Profile details could not be fully loaded: "+(error.message||"Please try again."),"error");
+  }
+  const changedAt=user.user_metadata?.full_name_changed_at;
+  const remaining=changedAt?7*86400000-(Date.now()-new Date(changedAt).getTime()):0;
+  const btn=document.getElementById("saveProfileNameBtn");
+  const note=document.getElementById("profileNameLimitNote");
+  if(remaining>0){
+    btn.disabled=true;
+    note.textContent="You can change your full name again in "+Math.ceil(remaining/86400000)+" day(s).";
+  }else{
+    btn.disabled=false;
+    note.textContent="You can change your full name once every 7 days.";
+  }
+}
+async function refreshAccount(session){
+  const user=session?.user;
+  if(!user){
+    currentProfileUser=null;authForms.hidden=false;signedInPanel.hidden=true;adminNotice.hidden=true;adminDashboard.hidden=true;
+    clearVerifiedPlayer();orderCheckout.hidden=true;orderConfirmation.hidden=true;
+    return;
+  }
+  currentProfileUser=user;authForms.hidden=true;signedInPanel.hidden=false;signedInEmail.textContent=user.email||"Signed-in customer";
+  adminNotice.hidden=true;adminDashboard.hidden=true;loadOrderHistory();
+  if(activeAppTab==="profile")loadCustomerProfile(user);
+  try{const{data,error}=await supabaseClient.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();if(error)throw error;if(data&&data.user_id===user.id){adminNotice.hidden=false;adminDashboard.hidden=false;adminShowTab("overview")}}
+  catch(error){console.warn("Admin membership check unavailable:",error)}
+}
+document.getElementById("profileEditForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!currentProfileUser||!supabaseClient)return;
+  const input=document.getElementById("profileFullName"),button=document.getElementById("saveProfileNameBtn");
+  const name=input.value.trim();
+  if(name.length<2){setProfileMessage("Please enter a full name with at least 2 characters.","error");return}
+  const changedAt=currentProfileUser.user_metadata?.full_name_changed_at;
+  if(changedAt&&Date.now()-new Date(changedAt).getTime()<7*86400000){setProfileMessage("Your full name can only be changed once every 7 days.","error");return}
+  button.disabled=true;button.textContent="Saving...";
+  try{
+    const{error:profileError}=await supabaseClient.from("profiles").update({full_name:name}).eq("id",currentProfileUser.id);
+    if(profileError)throw profileError;
+    const now=new Date().toISOString();
+    const{data,error:authError}=await supabaseClient.auth.updateUser({data:{full_name:name,full_name_changed_at:now}});
+    if(authError)throw authError;
+    currentProfileUser=data.user||currentProfileUser;
+    document.getElementById("profileCurrentName").textContent=name;
+    setProfileMessage("Full name updated successfully.","success");
+    await loadCustomerProfile(currentProfileUser);
+    setProfileMessage("Full name updated successfully. You can change it again after 7 days.","success");
+  }catch(error){
+    console.error("Profile update:",error);
+    setProfileMessage(error.message||"Could not update your name. Check profile table permissions.","error");
+  }finally{button.textContent="Save full name";if(currentProfileUser)await loadCustomerProfile(currentProfileUser)}
+});
+
 // Admin-only payment proof inbox. RLS and the admin RPC remain the security boundary.
 function setAdminProofMessage(message,isError=false){adminProofMessage.textContent=message||"";adminProofMessage.className="order-history-note"+(isError?" admin-proof-error":"")}
 function adminText(value){return escapeHTML(value==null?"":String(value))}
