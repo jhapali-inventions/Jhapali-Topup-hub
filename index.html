@@ -321,6 +321,25 @@ footer .footer-links{max-width:650px;justify-content:flex-end;gap:12px 20px}
 }
 
 
+
+/* Responsive app navigation: top-right auth on desktop, bottom tabs on mobile */
+.app-header-right{display:flex;align-items:center;gap:22px}
+.desktop-auth-actions{display:flex;align-items:center;gap:9px}
+.desktop-auth-btn{border-radius:10px;padding:10px 17px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:.18s ease}
+.desktop-login-btn{border:1px solid #ffd4b3;background:#fff7f0;color:#e85d04}
+.desktop-register-btn{border:1px solid #ff6600;background:#ff6600;color:#fff;box-shadow:0 5px 14px rgba(255,102,0,.18)}
+.desktop-auth-btn:hover{transform:translateY(-1px);filter:brightness(.97)}
+.app-tabbar{display:none}
+@media(max-width:680px){
+  .app-header-right{gap:0}
+  .desktop-auth-actions{display:none}
+  .app-tabbar{display:grid}
+  body{padding-bottom:82px}
+}
+@media(min-width:681px){
+  body{padding-bottom:0}
+}
+
 /* Native app layout: one active screen at a time, fixed tab bar on every device */
 .app-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.97);border-bottom:1px solid #f0e6dd;box-shadow:0 3px 16px rgba(31,41,55,.06)}
 .app-header-inner{height:70px;display:flex;align-items:center;justify-content:space-between;gap:15px}
@@ -328,7 +347,7 @@ footer .footer-links{max-width:650px;justify-content:flex-end;gap:12px 20px}
 .app-view{min-height:calc(100vh - 140px);padding-bottom:18px}
 .app-view[hidden]{display:none!important}
 .app-view#homeView .section{padding-top:34px}
-.app-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:100;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:72px;padding:7px 12px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid #eadfd5;box-shadow:0 -6px 24px rgba(31,41,55,.10);backdrop-filter:blur(15px)}
+.app-tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:100;grid-template-columns:repeat(3,minmax(0,1fr));height:72px;padding:7px 12px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid #eadfd5;box-shadow:0 -6px 24px rgba(31,41,55,.10);backdrop-filter:blur(15px)}
 .app-tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#8b929d;font-weight:800;border-radius:12px}
 .app-tabbar a span{font-size:22px;line-height:1.1}.app-tabbar a small{font-size:10px}.app-tabbar a.active{color:#ff6600;background:#fff3e9}
 body{padding-bottom:82px}
@@ -352,7 +371,13 @@ body{padding-bottom:82px}
 <body>
 <header class="app-header"><div class="container app-header-inner">
 <a class="brand" href="#home" aria-label="Jhapali Topup Hub home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8.5h14a2 2 0 0 1 1.9 1.4l1 3.2a2 2 0 0 1-1.9 2.6h-2.1l-2.2-2.1H8.3l-2.2 2.1H4a2 2 0 0 1-1.9-2.6l1-3.2A2 2 0 0 1 5 8.5Z" stroke="white" stroke-width="1.6"/><path d="M7 10.5v3m-1.5-1.5h3M16.2 11.2h.1m2 2h.1" stroke="white" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="brand-name">JHAPALI TOPUP HUB<span>GAME. PAY. PLAY.</span></span></a>
-<div class="app-header-caption">Affordable &amp; responsive game top-ups</div>
+<div class="app-header-right">
+  <div class="app-header-caption">Affordable &amp; responsive game top-ups</div>
+  <div class="desktop-auth-actions" aria-label="Account access">
+    <button class="desktop-auth-btn desktop-login-btn" id="desktopLoginBtn" type="button">Login</button>
+    <button class="desktop-auth-btn desktop-register-btn" id="desktopRegisterBtn" type="button">Register</button>
+  </div>
+</div>
 </div></header>
 <main>
 <div class="app-view" id="homeView">
@@ -584,6 +609,14 @@ document.querySelectorAll("[data-app-tab]").forEach(link=>link.addEventListener(
   if(window.location.hash===target)setAppTab(link.dataset.appTab);else window.location.hash=target;
 }));
 document.querySelectorAll("[data-open-orders]").forEach(button=>button.addEventListener("click",()=>{window.location.hash="#orders"}));
+document.getElementById("desktopLoginBtn")?.addEventListener("click",()=>{
+  window.location.hash="#orders";
+  setTimeout(()=>document.getElementById("loginTab")?.click(),0);
+});
+document.getElementById("desktopRegisterBtn")?.addEventListener("click",()=>{
+  window.location.hash="#orders";
+  setTimeout(()=>document.getElementById("signupTab")?.click(),0);
+});
 syncAccountSection();
 
 
