@@ -366,6 +366,44 @@ body{padding-bottom:82px}
 #profileView .policy-grid article{scroll-margin-top:85px}
 @media(max-width:680px){.app-header-inner{height:62px}.app-header-caption{display:none}.app-view{min-height:calc(100vh - 132px)}.app-view#homeView .section{padding:24px 0}.app-tabbar{height:68px}.account-section{padding:20px 0}.account-panel{padding:16px}#profileView .profile-page{padding:18px 0}#profileView .profile-panel,#profileView .profile-login-card,#profileView .support-card{padding:17px}#profileView .policy-grid{grid-template-columns:1fr}.admin-dashboard{margin-top:16px}}
 
+
+/* Final responsive navigation rules */
+.desktop-profile-menu-wrap{position:relative;display:flex;align-items:center}
+.desktop-profile-trigger{display:flex;align-items:center;gap:9px;border:1px solid #f0e0d4;background:#fff;border-radius:12px;padding:8px 12px;color:#292524;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(31,41,55,.06)}
+.desktop-profile-avatar{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#fff0e5;color:#f26a16;font-size:19px}
+.desktop-profile-chevron{color:#9ca3af}
+.desktop-profile-menu{position:absolute;right:0;top:calc(100% + 12px);width:245px;padding:8px;border:1px solid #eee1d8;border-radius:16px;background:#fff;box-shadow:0 18px 48px rgba(31,41,55,.18);z-index:200}
+.desktop-profile-menu[hidden],.desktop-profile-wrap[hidden],[hidden]{display:none!important}
+.desktop-profile-menu-head{padding:12px 12px 13px;border-bottom:1px solid #f1e8e2;margin-bottom:5px}
+.desktop-profile-menu-head strong{display:block;color:#292524;font-size:14px}
+.desktop-profile-menu-head small{display:block;margin-top:4px;color:#8b929d;font-size:11px;overflow-wrap:anywhere}
+.desktop-profile-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:10px;background:transparent;text-align:left;color:#374151;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.desktop-profile-menu button:hover{background:#fff4eb;color:#e85d04}
+.desktop-profile-menu-divider{height:1px;background:#f1e8e2;margin:5px 3px}
+.desktop-profile-menu .desktop-logout-action{color:#dc2626}
+.support-page-card{max-width:760px;margin:24px auto;padding:26px}
+@media(min-width:681px){
+  .app-tabbar{display:none!important}
+  body{padding-bottom:0!important}
+  .desktop-auth-actions[hidden],.desktop-profile-menu-wrap[hidden]{display:none!important}
+}
+@media(max-width:680px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+  .app-header-inner{height:62px}
+  .app-header-caption{display:none}
+  .app-header-right{gap:0}
+  .desktop-auth-actions,.desktop-profile-menu-wrap{display:none!important}
+  .app-tabbar{display:grid!important;visibility:visible!important;opacity:1!important;position:fixed!important;left:0;right:0;bottom:0;z-index:9999;grid-template-columns:repeat(4,minmax(0,1fr));height:72px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));}
+  .app-tabbar a{display:flex!important;visibility:visible!important;min-width:0}
+  .app-tabbar a small{font-size:10px}
+  .app-view{min-height:calc(100vh - 132px)}
+  .app-view#homeView .section{padding:24px 0}
+  #profileView .profile-page{padding:18px 0}
+  #profileView .profile-panel,#profileView .profile-login-card,#profileView .support-card{padding:17px}
+  #profileView .policy-grid{grid-template-columns:1fr}
+  .support-page-card{margin:18px auto;padding:18px}
+}
+
 </style>
 </head>
 <body>
@@ -373,9 +411,25 @@ body{padding-bottom:82px}
 <a class="brand" href="#home" aria-label="Jhapali Topup Hub home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8.5h14a2 2 0 0 1 1.9 1.4l1 3.2a2 2 0 0 1-1.9 2.6h-2.1l-2.2-2.1H8.3l-2.2 2.1H4a2 2 0 0 1-1.9-2.6l1-3.2A2 2 0 0 1 5 8.5Z" stroke="white" stroke-width="1.6"/><path d="M7 10.5v3m-1.5-1.5h3M16.2 11.2h.1m2 2h.1" stroke="white" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="brand-name">JHAPALI TOPUP HUB<span>GAME. PAY. PLAY.</span></span></a>
 <div class="app-header-right">
   <div class="app-header-caption">Affordable &amp; responsive game top-ups</div>
-  <div class="desktop-auth-actions" aria-label="Account access">
+  <div class="desktop-auth-actions" id="desktopAuthActions" aria-label="Account access">
     <button class="desktop-auth-btn desktop-login-btn" id="desktopLoginBtn" type="button">Login</button>
     <button class="desktop-auth-btn desktop-register-btn" id="desktopRegisterBtn" type="button">Register</button>
+  </div>
+  <div class="desktop-profile-menu-wrap" id="desktopProfileWrap" hidden>
+    <button class="desktop-profile-trigger" id="desktopProfileTrigger" type="button"
+      aria-haspopup="true" aria-expanded="false" aria-controls="desktopProfileMenu" title="Open profile menu">
+      <span class="desktop-profile-avatar" aria-hidden="true">♙</span>
+      <span class="desktop-profile-label">My Profile</span>
+      <span class="desktop-profile-chevron" aria-hidden="true">▾</span>
+    </button>
+    <div class="desktop-profile-menu" id="desktopProfileMenu" hidden>
+      <div class="desktop-profile-menu-head"><strong>Account menu</strong><small id="desktopProfileEmail"></small></div>
+      <button type="button" data-desktop-action="profile">My Account</button>
+      <button type="button" data-desktop-action="orders">My Orders</button>
+      <button type="button" data-desktop-action="support">Support</button>
+      <div class="desktop-profile-menu-divider"></div>
+      <button type="button" class="desktop-logout-action" id="desktopLogoutBtn">↪ Logout</button>
+    </div>
   </div>
 </div>
 </div></header>
@@ -487,12 +541,24 @@ body{padding-bottom:82px}
 <div class="policy-grid"><article id="about-us"><h3>About Us</h3><p>Jhapali Topup Hub is an independent online game top-up store. We aim to provide a simple way to browse available game packages, submit payments and track orders.</p></article><article id="terms"><h3>Terms &amp; Conditions</h3><p>Customers must enter accurate player details and review their selected game and package before placing an order. Orders are processed after payment verification. Game names and trademarks belong to their respective owners. Jhapali Topup Hub is independent and is not affiliated with game publishers unless expressly stated.</p></article><article id="privacy"><h3>Privacy Policy</h3><p>Account and order information is used to operate the store, verify payments and provide customer support. Payment proof images are used for order verification. Do not upload unrelated or sensitive documents. Account access and order visibility are protected by the store's authentication and database access controls.</p></article><article id="refund-policy"><h3>Refund &amp; Return Policy</h3><p>Because digital game top-ups are delivered electronically, please verify your Player ID, region and package before payment. If an order cannot be fulfilled or a payment issue occurs, contact support with your Order ID. Refund eligibility and timing are reviewed according to the order status and payment provider rules. Digital items already delivered may not be returnable.</p></article></div></section>
 </div></section>
 </div>
+<div class="app-view" id="supportView" hidden>
+  <section class="profile-page"><div class="container">
+    <div class="support-card support-page-card">
+      <div class="kicker">CUSTOMER HELP</div>
+      <h2>Contact &amp; Support</h2>
+      <p>For order assistance, keep your Order ID ready and contact our support team.</p>
+      <p class="support-placeholder">Support contact details will be added here.</p>
+      <button class="btn btn-outline" type="button" data-open-orders>Go to My Orders</button>
+    </div>
+  </div></section>
+</div>
 </main>
 
 <nav class="mobile-bottom-nav app-tabbar" aria-label="Main navigation">
   <a href="#home" data-app-tab="home" class="active"><span aria-hidden="true">⌂</span><small>Home</small></a>
   <a href="#orders" data-app-tab="orders"><span aria-hidden="true">▤</span><small>My Orders</small></a>
   <a href="#profile" data-app-tab="profile"><span aria-hidden="true">♙</span><small>Profile</small></a>
+  <a href="#support" data-app-tab="support"><span aria-hidden="true">ⓘ</span><small>Support</small></a>
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -580,16 +646,17 @@ try{const from=orderHistoryOffset,to=orderHistoryOffset+ORDER_PAGE_SIZE-1;const{
 async function showOrderDetails(order){orderDetailPanel.hidden=false;orderDetailPanel.innerHTML='<p>Loading order details and status history...</p>';orderDetailPanel.scrollIntoView({behavior:"smooth",block:"nearest"});try{const[methodResult,historyResult]=await Promise.all([supabaseClient.from("payment_methods").select("id,name").eq("id",order.payment_method_id).maybeSingle(),supabaseClient.from("order_status_history").select("old_status,new_status,changed_at").eq("order_id",order.id).order("changed_at",{ascending:true})]);if(methodResult.error)console.warn("Payment method lookup:",methodResult.error);if(historyResult.error)console.warn("Order timeline lookup:",historyResult.error);const date=new Date(order.created_at);const dateText=Number.isNaN(date.getTime())?"Not available":date.toLocaleString();const timeline=historyResult.data||[];const timelineHtml=timeline.length?timeline.map(entry=>{const d=new Date(entry.changed_at);return `<div class="timeline-row"><span class="timeline-dot"></span><div><strong>${escapeHTML(entry.new_status)}</strong><small>${escapeHTML(Number.isNaN(d.getTime())?"":d.toLocaleString())}</small></div></div>`}).join(""):'<p class="order-history-note">Status history is not available yet.</p>';orderDetailPanel.innerHTML=`<h4>Order details</h4><p>Order ID: <strong>${escapeHTML(order.order_number)}</strong></p><p>Game: ${escapeHTML(order.game_name_snapshot)}</p><p>Package: ${escapeHTML(order.package_name_snapshot)}</p><p>Player ID: ${escapeHTML(order.player_id)}</p>${order.server_id?`<p>Server ID: ${escapeHTML(order.server_id)}</p>`:""}<p>Amount: <strong>रू ${Number(order.price_npr).toLocaleString("en-NP")} NPR</strong></p><p>Payment method: ${escapeHTML(methodResult.data?.name||"Not available")}</p><p>Placed: ${escapeHTML(dateText)}</p><p>Current status: <span class="status-pill">${escapeHTML(order.status)}</span></p><h4 style="margin-top:16px">Status timeline</h4><div class="order-timeline">${timelineHtml}</div><div id="orderDetailPaymentPanel"></div><div class="order-detail-actions"><button class="btn btn-outline btn-small" id="copySelectedOrderId" type="button">Copy Order ID</button><button class="btn btn-outline btn-small" id="closeOrderDetails" type="button">Close details</button></div>`;if(methodResult.data)await showPaymentForOrder(order,document.getElementById("orderDetailPaymentPanel"));else document.getElementById("orderDetailPaymentPanel").innerHTML='<p class="order-history-note">Payment details are not available for this order.</p>';document.getElementById("copySelectedOrderId").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.order_number);setOrderHistoryMessage("Order ID copied.")}catch{setOrderHistoryMessage("Copy is unavailable in this browser. Select the Order ID to copy it.")}});document.getElementById("closeOrderDetails").addEventListener("click",()=>{orderDetailPanel.hidden=true})}catch(error){console.error("Order detail error:",error);orderDetailPanel.innerHTML='<p>Could not load order details. Please refresh and try again.</p>'}}
 orderSearchForm.addEventListener("submit",event=>{event.preventDefault();orderHistorySearch=orderSearchInput.value.trim();loadOrderHistory(true)});orderStatusFilter.addEventListener("change",()=>{orderHistoryStatus=orderStatusFilter.value;loadOrderHistory(true)});refreshOrdersBtn.addEventListener("click",()=>loadOrderHistory(true));clearOrderSearchBtn.addEventListener("click",()=>{orderSearchInput.value="";orderStatusFilter.value="";orderHistorySearch="";orderHistoryStatus="";loadOrderHistory(true)});loadMoreOrdersBtn.addEventListener("click",()=>{if(orderHistoryHasMore)loadOrderHistory(false)});
 
-// App-style tab navigation: switch views in place; never scroll to page sections.
+// App-style navigation: one active screen at a time.
 const accountSection=document.getElementById("account");
 let activeAppTab="home";
 function setAppTab(tab){
   if(tab==="account")tab="orders";
-  if(!["home","orders","profile"].includes(tab))tab="home";
+  if(!["home","orders","profile","support"].includes(tab))tab="home";
   activeAppTab=tab;
   document.getElementById("homeView").hidden=tab!=="home";
   document.getElementById("ordersView").hidden=tab!=="orders";
   document.getElementById("profileView").hidden=tab!=="profile";
+  document.getElementById("supportView").hidden=tab!=="support";
   document.querySelectorAll("[data-app-tab]").forEach(link=>{
     const active=link.dataset.appTab===tab;
     link.classList.toggle("active",active);
@@ -599,7 +666,7 @@ function setAppTab(tab){
 }
 function syncAccountSection(){
   const hash=window.location.hash;
-  const tab=hash==="#orders"||hash==="#account"?"orders":hash==="#profile"?"profile":"home";
+  const tab=hash==="#orders"||hash==="#account"?"orders":hash==="#profile"?"profile":hash==="#support"?"support":"home";
   setAppTab(tab);
 }
 window.addEventListener("hashchange",syncAccountSection);
@@ -609,6 +676,34 @@ document.querySelectorAll("[data-app-tab]").forEach(link=>link.addEventListener(
   if(window.location.hash===target)setAppTab(link.dataset.appTab);else window.location.hash=target;
 }));
 document.querySelectorAll("[data-open-orders]").forEach(button=>button.addEventListener("click",()=>{window.location.hash="#orders"}));
+
+function closeDesktopProfileMenu(){
+  const menu=document.getElementById("desktopProfileMenu");
+  const trigger=document.getElementById("desktopProfileTrigger");
+  if(menu)menu.hidden=true;
+  if(trigger)trigger.setAttribute("aria-expanded","false");
+}
+document.getElementById("desktopProfileTrigger")?.addEventListener("click",()=>{
+  const menu=document.getElementById("desktopProfileMenu");
+  const trigger=document.getElementById("desktopProfileTrigger");
+  const opening=menu.hidden;
+  menu.hidden=!opening;
+  trigger.setAttribute("aria-expanded",String(opening));
+});
+document.getElementById("desktopProfileMenu")?.addEventListener("click",event=>{
+  const action=event.target.closest("[data-desktop-action]")?.dataset.desktopAction;
+  if(!action)return;
+  closeDesktopProfileMenu();
+  window.location.hash="#"+action;
+});
+document.addEventListener("click",event=>{
+  const wrap=document.getElementById("desktopProfileWrap");
+  if(wrap&&!wrap.contains(event.target))closeDesktopProfileMenu();
+});
+document.getElementById("desktopLogoutBtn")?.addEventListener("click",()=>{
+  closeDesktopProfileMenu();
+  document.getElementById("signOutBtn")?.click();
+});
 document.getElementById("desktopLoginBtn")?.addEventListener("click",()=>{
   window.location.hash="#orders";
   setTimeout(()=>document.getElementById("loginTab")?.click(),0);
@@ -667,7 +762,14 @@ async function loadCustomerProfile(user){
 }
 async function refreshAccount(session){
   const user=session?.user;
+  const desktopAuthActions=document.getElementById("desktopAuthActions");
+  const desktopProfileWrap=document.getElementById("desktopProfileWrap");
+  const desktopProfileEmail=document.getElementById("desktopProfileEmail");
+  if(desktopAuthActions)desktopAuthActions.hidden=!!user;
+  if(desktopProfileWrap)desktopProfileWrap.hidden=!user;
+  if(desktopProfileEmail)desktopProfileEmail.textContent=user?.email||"";
   if(!user){
+    closeDesktopProfileMenu();
     currentProfileUser=null;authForms.hidden=false;signedInPanel.hidden=true;adminNotice.hidden=true;adminDashboard.hidden=true;document.getElementById("profilePanel").hidden=true;document.getElementById("profileLoginCard").hidden=false;
     clearVerifiedPlayer();orderCheckout.hidden=true;orderConfirmation.hidden=true;
     return;
