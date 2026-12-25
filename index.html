@@ -404,6 +404,35 @@ body{padding-bottom:82px}
   .support-page-card{margin:18px auto;padding:18px}
 }
 
+
+
+/* Jhapali Topup Hub shared footer — in normal page flow, after screen content. */
+#siteFooter.site-footer{display:block;position:relative;width:100%;margin:48px 0 0;padding:0;background:#11101b;color:#f5f3fa;border-top:1px solid rgba(255,255,255,.10);text-align:left}
+#siteFooter .site-footer-inner{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(180px,.8fr) minmax(190px,.8fr);gap:42px;padding-top:42px;padding-bottom:34px}
+#siteFooter .site-footer-title{display:inline-block;color:#fff;font-size:20px;font-weight:900;letter-spacing:.5px;text-decoration:none}
+#siteFooter .site-footer-tagline{margin:7px 0 16px;color:#b69cff;font-size:12px;font-weight:900;letter-spacing:1.4px}
+#siteFooter .site-footer-motto,#siteFooter .site-footer-claim{margin:7px 0;color:#d4cfdf;font-size:13px;line-height:1.65}
+#siteFooter .site-footer-socials{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#siteFooter a{color:#d8d3e3;text-decoration:none;transition:color .15s ease}
+#siteFooter a:hover{color:#fff}
+#siteFooter .site-footer-socials a,#siteFooter .site-footer-contact a{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid rgba(255,255,255,.15);border-radius:10px;font-size:12px;font-weight:750}
+#siteFooter .site-footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+#siteFooter .site-footer-contact h3{margin:2px 0 6px;color:#fff;font-size:14px;letter-spacing:1.2px}
+#siteFooter .site-footer-policies{display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+#siteFooter .site-footer-policies a{font-size:13px;font-weight:650}
+#siteFooter .site-footer-bottom{border-top:1px solid rgba(255,255,255,.10);padding:16px 20px;text-align:center;color:#aaa5b7;font-size:11px}
+@media(max-width:760px){
+ #siteFooter.site-footer{margin-top:32px}
+ #siteFooter .site-footer-inner{width:calc(100% - 36px);padding-top:30px;padding-bottom:25px;grid-template-columns:1fr 1fr;gap:25px 18px}
+ #siteFooter .site-footer-brand{grid-column:1/-1}
+ #siteFooter .site-footer-title{font-size:18px}
+ #siteFooter .site-footer-contact h3{margin-bottom:4px}
+}
+@media(max-width:420px){
+ #siteFooter .site-footer-inner{grid-template-columns:1fr;gap:22px}
+ #siteFooter .site-footer-brand{grid-column:auto}
+}
+
 </style>
 </head>
 <body>
@@ -553,6 +582,33 @@ body{padding-bottom:82px}
   </div></section>
 </div>
 </main>
+
+<footer id="siteFooter" class="site-footer">
+  <div class="container site-footer-inner">
+    <div class="site-footer-brand">
+      <a class="site-footer-title" href="#home">JHAPALI TOPUP HUB</a>
+      <p class="site-footer-tagline">SAFE. AFFORDABLE. RESPONSIVE.</p>
+      <p class="site-footer-motto">BUILDING A TRUSTED BOND WITH CUSTOMER</p>
+      <p class="site-footer-claim">ONE OF BEST TOPUP HUB IN NEPAL</p>
+      <div class="site-footer-socials">
+        <a id="footerFacebookSocial" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook Page ↗</a>
+        <a id="footerYoutubeSocial" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Channel ↗</a>
+      </div>
+    </div>
+    <div class="site-footer-contact">
+      <h3>CONTACT US</h3>
+      <a id="footerWhatsAppLink" href="https://wa.me/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◉</span> WhatsApp Support</a>
+      <a id="footerFacebookLink" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">f</span> Facebook Page</a>
+    </div>
+    <nav class="site-footer-policies" aria-label="Company information">
+      <a href="#about-us" data-footer-target="about-us">About Us</a>
+      <a href="#privacy" data-footer-target="privacy">Privacy Policy</a>
+      <a href="#refund-policy" data-footer-target="refund-policy">Refund Policy</a>
+      <a href="#terms" data-footer-target="terms">Terms and Conditions</a>
+    </nav>
+  </div>
+  <div class="site-footer-bottom">All rights reserved by Jhapali Topup Hub © 2026</div>
+</footer>
 
 <nav class="mobile-bottom-nav app-tabbar" aria-label="Main navigation">
   <a href="#home" data-app-tab="home" class="active"><span aria-hidden="true">⌂</span><small>Home</small></a>
@@ -713,6 +769,39 @@ document.getElementById("desktopRegisterBtn")?.addEventListener("click",()=>{
   setTimeout(()=>document.getElementById("signupTab")?.click(),0);
 });
 syncAccountSection();
+
+// Official footer destinations: replace these placeholders with your real page/channel and admin WhatsApp details.
+const JTH_FOOTER_CONTACT={
+  whatsappNumber:"97798XXXXXXXX", // Nepal country code + admin number, digits only.
+  facebookPage:"https://www.facebook.com/your-page",
+  youtubeChannel:"https://www.youtube.com/@your-channel"
+};
+const footerWhatsApp=document.getElementById("footerWhatsAppLink");
+const footerFacebook=document.getElementById("footerFacebookLink");
+const footerFacebookSocial=document.getElementById("footerFacebookSocial");
+const footerYoutubeSocial=document.getElementById("footerYoutubeSocial");
+const waDigits=JTH_FOOTER_CONTACT.whatsappNumber.replace(/\D/g,"");
+if(footerWhatsApp){
+  footerWhatsApp.href=waDigits&&!waDigits.includes("XXXXXXXX")
+    ?"https://wa.me/"+waDigits+"?text="+encodeURIComponent("Hello Jhapali Topup Hub, I need support.")
+    :"https://wa.me/";
+}
+if(footerFacebook)footerFacebook.href=JTH_FOOTER_CONTACT.facebookPage;
+if(footerFacebookSocial)footerFacebookSocial.href=JTH_FOOTER_CONTACT.facebookPage;
+if(footerYoutubeSocial)footerYoutubeSocial.href=JTH_FOOTER_CONTACT.youtubeChannel;
+
+// Footer policy links open the matching information card on the Profile screen.
+document.querySelectorAll("[data-footer-target]").forEach(link=>link.addEventListener("click",event=>{
+  event.preventDefault();
+  const targetId=link.dataset.footerTarget;
+  window.location.hash="#profile";
+  setAppTab("profile");
+  requestAnimationFrame(()=>{
+    const target=document.getElementById(targetId);
+    if(target)target.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+}));
+
 
 
 // Supabase authentication and initialization
