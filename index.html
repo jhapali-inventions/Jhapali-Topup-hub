@@ -448,11 +448,12 @@ body{padding-bottom:82px}
     <button class="desktop-profile-trigger" id="desktopProfileTrigger" type="button"
       aria-haspopup="true" aria-expanded="false" aria-controls="desktopProfileMenu" title="Open profile menu">
       <span class="desktop-profile-avatar" aria-hidden="true">♙</span>
-      <span class="desktop-profile-label">My Profile</span>
+      <span class="desktop-profile-label" id="desktopProfileLabel">Shop Now</span>
       <span class="desktop-profile-chevron" aria-hidden="true">▾</span>
     </button>
     <div class="desktop-profile-menu" id="desktopProfileMenu" hidden>
-      <div class="desktop-profile-menu-head"><strong>Account menu</strong><small id="desktopProfileEmail"></small></div>
+      <div class="desktop-profile-menu-head"><strong>Quick navigation</strong></div>
+      <button type="button" data-desktop-action="home">Shop Now</button>
       <button type="button" data-desktop-action="profile">My Account</button>
       <button type="button" data-desktop-action="orders">My Orders</button>
       <button type="button" data-desktop-action="support">Support</button>
@@ -490,10 +491,10 @@ body{padding-bottom:82px}
 
 </div>
 <div class="app-view" id="ordersView" hidden>
-<section class="account-section" id="account"><div class="container"><div class="account-panel"><div class="kicker">YOUR ACCOUNT</div><h2>Sign in to Jhapali Topup Hub</h2><p class="account-intro">Create an account or sign in to prepare for secure top-up ordering and order tracking.</p>
+<section class="account-section" id="account"><div class="container"><div class="account-panel">
 <div id="authForms"><div class="auth-tabs" role="tablist" aria-label="Account options"><button class="auth-tab active" id="loginTab" type="button" role="tab" aria-selected="true">Sign in</button><button class="auth-tab" id="signupTab" type="button" role="tab" aria-selected="false">Create account</button></div>
 <form class="auth-form" id="authForm"><label id="nameField" hidden>Your name<input id="fullName" type="text" autocomplete="name" maxlength="80" placeholder="Enter your name"></label><label>Email address<input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label><label>Password<input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters"></label><button class="btn btn-primary" id="authSubmit" type="submit">Sign in</button></form><p class="auth-message" id="authMessage" role="status" aria-live="polite"></p></div>
-<div class="account-user" id="signedInPanel" hidden><strong>You're signed in</strong><p id="signedInEmail"></p><div id="adminNotice" hidden class="admin-notice"><strong>Administrator access detected</strong><p>Manage orders, customers, games, packages and payment methods below.</p></div><button class="btn btn-outline" id="signOutBtn" type="button">Sign out</button>
+<div class="account-user" id="signedInPanel" hidden><p id="signedInEmail" hidden></p><div id="adminNotice" hidden class="admin-notice"><strong>Administrator access detected</strong><p>Manage orders, customers, games, packages and payment methods below.</p></div><button class="btn btn-outline" id="signOutBtn" type="button">Sign out</button>
 
 <div class="order-history" id="orderHistory"><h3>My Orders</h3><p class="order-history-note">Search using your Order ID, filter by status, or open an order to view its progress.</p>
 <div class="order-history-tools"><form class="order-search" id="orderSearchForm"><input id="orderSearchInput" type="search" placeholder="Enter Order ID (e.g. JTH-...)" aria-label="Search by Order ID"><button class="btn btn-primary btn-small" type="submit">Search</button></form><select class="order-filter" id="orderStatusFilter" aria-label="Filter orders by status"><option value="">All statuses</option><option>Awaiting Payment</option><option>Proof Submitted</option><option>Payment Verified</option><option>Payment Rejected</option><option>Processing</option><option>Completed</option><option>On Hold</option><option>Cancelled</option><option>Refunded</option></select></div>
@@ -713,6 +714,11 @@ function setAppTab(tab){
   document.getElementById("ordersView").hidden=tab!=="orders";
   document.getElementById("profileView").hidden=tab!=="profile";
   document.getElementById("supportView").hidden=tab!=="support";
+  const profileLabel=document.getElementById("desktopProfileLabel");
+  if(profileLabel){
+    const labels={home:"Shop Now",orders:"My Orders",profile:"My Account",support:"Support"};
+    profileLabel.textContent=labels[tab]||"Shop Now";
+  }
   document.querySelectorAll("[data-app-tab]").forEach(link=>{
     const active=link.dataset.appTab===tab;
     link.classList.toggle("active",active);
@@ -750,7 +756,7 @@ document.getElementById("desktopProfileMenu")?.addEventListener("click",event=>{
   const action=event.target.closest("[data-desktop-action]")?.dataset.desktopAction;
   if(!action)return;
   closeDesktopProfileMenu();
-  window.location.hash="#"+action;
+  window.location.hash=action==="home"?"#home":"#"+action;
 });
 document.addEventListener("click",event=>{
   const wrap=document.getElementById("desktopProfileWrap");
