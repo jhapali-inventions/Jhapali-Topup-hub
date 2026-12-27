@@ -433,6 +433,18 @@ body{padding-bottom:82px}
  #siteFooter .site-footer-brand{grid-column:auto}
 }
 
+
+/* Free Fire promotional hero banner */
+.freefire-hero-wrap{padding:24px 0 0}
+.freefire-hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #ffb15c;border-radius:20px;background:#17100c;box-shadow:0 12px 34px rgba(31,41,55,.12)}
+.freefire-hero>img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center}
+.freefire-hero-cta{position:absolute;left:5.5%;bottom:17%;min-width:clamp(145px,19%,250px);padding:13px 22px;border:1px solid #ffb21c;border-radius:12px;background:linear-gradient(110deg,#ffb300,#ff6a00);color:#17100a;font-size:clamp(12px,1.5vw,18px);font-weight:950;letter-spacing:.5px;cursor:pointer;box-shadow:0 7px 22px rgba(255,119,0,.35);transition:transform .2s ease,filter .2s ease}
+.freefire-hero-cta span{margin-left:8px;font-size:1.2em}
+.freefire-hero-cta:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.freefire-hero-cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:680px){.freefire-hero-wrap{padding:14px 0 0}.freefire-hero{border-radius:13px}.freefire-hero>img{aspect-ratio:4/3;object-fit:cover;object-position:55% center}.freefire-hero-cta{left:5%;bottom:8%;min-width:0;padding:9px 13px;border-radius:9px;font-size:11px}.freefire-hero-cta span{margin-left:4px}}
+@media(max-width:380px){.freefire-hero>img{aspect-ratio:1/1;object-position:57% center}.freefire-hero-cta{padding:8px 10px;font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -465,6 +477,14 @@ body{padding-bottom:82px}
 </div></header>
 <main>
 <div class="app-view" id="homeView">
+<section class="freefire-hero-wrap" aria-label="Free Fire diamond top-up promotion">
+  <div class="container">
+    <div class="freefire-hero">
+      <img src="freefire-hero.png" alt="Free Fire diamond top-up at Jhapali Topup Hub" loading="eager" fetchpriority="high">
+      <button class="freefire-hero-cta" id="freeFireHeroShopBtn" type="button">SHOP NOW <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+</section>
 <section class="section" id="games"><div class="container">
 <div class="section-head"><div><div class="kicker">CHOOSE YOUR GAME</div><h2>Top up your favourite</h2><p class="section-sub">Select a game to explore its available top-up packages.</p></div><label class="search-wrap"><span>⌕</span><input id="gameSearch" type="search" placeholder="Search games..." aria-label="Search games"></label></div>
 <div class="games-grid" id="gamesGrid" aria-live="polite"><p class="catalogue-message">Loading games from the store...</p></div><div class="empty-state" id="emptyState">No matching games found. Try another search.</div>
@@ -627,7 +647,7 @@ body{padding-bottom:82px}
   Never put a service_role or secret key in browser code.
 */
 const SUPABASE_URL = "https://rmclohutrnzxnwuoclus.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LJ6f1D1CwjesQDeA7TJsTA_hv_NCOPZ";
+const SUPABASE_PUBLISHABLE_KEY = ""sb_publishable_LJ6f1D1CwjesQDeA7TJsTA_hv_NCOPZ";";
 
 
 // Catalogue elements
@@ -639,6 +659,13 @@ function renderGames(){const q=searchInput.value.trim().toLowerCase(),filtered=g
 async function loadGames(){if(!supabaseClient)return;gamesGrid.innerHTML='<p class="catalogue-message">Loading games...</p>';const{data,error}=await supabaseClient.from("games").select("id,slug,name,description,is_active,sort_order").eq("is_active",true).order("sort_order",{ascending:true});if(error){console.error("Game catalogue error:",error);gamesGrid.innerHTML='<p class="catalogue-message">Could not load games. Please refresh the page or try again later.</p>';return}gameCatalogue=data||[];renderGames()}
 async function loadPackagesForGame(game){selectedPackage=null;clearVerifiedPlayer();playerUid.value="";orderPanel.hidden=true;packageSection.hidden=false;packageSection.scrollIntoView({behavior:"smooth",block:"start"});selectedGameTitle.textContent=game.name;selectedGameDescription.textContent=game.description||"Choose an available package.";packagesGrid.innerHTML='<p class="catalogue-message">Loading packages...</p>';packageMessage.textContent="";const{data,error}=await supabaseClient.from("packages").select("id,name,description,amount_label,price_npr,is_active,sort_order").eq("game_id",game.id).eq("is_active",true).order("sort_order",{ascending:true});if(error){console.error("Package loading error:",error);packagesGrid.innerHTML="";packageMessage.textContent="Packages could not be loaded. Please try again.";return}const packages=data||[];packagesGrid.innerHTML="";if(!packages.length){packageMessage.textContent="Packages for this game are coming soon. Please check back later.";return}packages.forEach(pkg=>{const card=document.createElement("article");card.className="package-card";const amount=pkg.amount_label||pkg.name,price=Number(pkg.price_npr);card.innerHTML=`<h3>${escapeHTML(pkg.name)}</h3><p class="package-amount">${escapeHTML(amount)}</p><div class="package-price">रू ${Number.isFinite(price)?price.toLocaleString("en-NP",{maximumFractionDigits:2}):"—"} <small>NPR</small></div>${pkg.description?`<p class="package-description">${escapeHTML(pkg.description)}</p>`:""}<button class="package-select-btn" type="button">Select Package →</button>`;card.querySelector(".package-select-btn").addEventListener("click",()=>{packagesGrid.querySelectorAll(".package-card").forEach(x=>x.classList.remove("selected"));card.classList.add("selected");selectPackage(game,pkg)});packagesGrid.appendChild(card)})}
 searchInput.addEventListener("input",renderGames);closePackagesBtn.addEventListener("click",()=>{packageSection.hidden=true;document.getElementById("games").scrollIntoView({behavior:"smooth",block:"start"})});
+document.getElementById("freeFireHeroShopBtn")?.addEventListener("click",()=>{
+  const freeFireGame=gameCatalogue.find(game=>String(game.slug||"").toLowerCase()==="free-fire");
+  if(freeFireGame){loadPackagesForGame(freeFireGame);return;}
+  document.getElementById("games").scrollIntoView({behavior:"smooth",block:"start"});
+  searchInput.value="Free Fire";
+  renderGames();
+});
 
 // Order selection and player verification UI
 let selectedPackage=null,verifiedPlayer=null,verifyingUid=false;
